@@ -2,25 +2,76 @@
   "name" : "closeContact",
   "description" : "",
   "release" : "4.1",
+  "commithash" : "ffd90eb6e9a6846f57e213b48b269982498ea062",
   "processWriters" : {
     "files" : [ {
+      "type" : "org.vadere.simulator.projects.dataprocessing.outputfile.EventtimePedestrianIdOutputFile",
+      "filename" : "postvis.traj",
+      "processors" : [ 1, 2, 7 ]
+    }, {
+      "type" : "org.vadere.simulator.projects.dataprocessing.outputfile.TimestepPedestrianIdOverlapOutputFile",
+      "filename" : "overlaps.csv",
+      "processors" : [ 3 ]
+    }, {
+      "type" : "org.vadere.simulator.projects.dataprocessing.outputfile.NoDataKeyOutputFile",
+      "filename" : "overlapCount.txt",
+      "processors" : [ 4 ]
+    }, {
+      "type" : "org.vadere.simulator.projects.dataprocessing.outputfile.TimestepIdDataOutputFile",
+      "filename" : "aerosolCloudData.txt",
+      "processors" : [ 8 ]
+    }, {
       "type" : "org.vadere.simulator.projects.dataprocessing.outputfile.PedestrianIdOutputFile",
       "filename" : "pedestrianMaxDegreeOfExposure.txt",
-      "processors" : [ 1 ]
+      "processors" : [ 9 ]
     }, {
-      "type" : "org.vadere.simulator.projects.dataprocessing.outputfile.PedestrianIdOutputFile",
-      "filename" : "pedestrianSourceIdProcessor.txt",
-      "processors" : [ 2 ]
+      "type" : "org.vadere.simulator.projects.dataprocessing.outputfile.TimestepPedestrianIdOutputFile",
+      "filename" : "pedestrianDegreeOfExposure.txt",
+      "processors" : [ 5 ]
     } ],
     "processors" : [ {
-      "type" : "org.vadere.simulator.projects.dataprocessing.processor.PedestrianMaxDegreeOfExposureProcessor",
+      "type" : "org.vadere.simulator.projects.dataprocessing.processor.FootStepProcessor",
       "id" : 1
     }, {
-      "type" : "org.vadere.simulator.projects.dataprocessing.processor.PedestrianSourceIdProcessor",
+      "type" : "org.vadere.simulator.projects.dataprocessing.processor.FootStepTargetIDProcessor",
       "id" : 2
+    }, {
+      "type" : "org.vadere.simulator.projects.dataprocessing.processor.PedestrianOverlapProcessor",
+      "id" : 3
+    }, {
+      "type" : "org.vadere.simulator.projects.dataprocessing.processor.NumberOverlapsProcessor",
+      "id" : 4,
+      "attributesType" : "org.vadere.state.attributes.processor.AttributesNumberOverlapsProcessor",
+      "attributes" : {
+        "pedestrianOverlapProcessorId" : 3
+      }
+    }, {
+      "type" : "org.vadere.simulator.projects.dataprocessing.processor.PedestrianDegreeOfExposureProcessor",
+      "id" : 5
+    }, {
+      "type" : "org.vadere.simulator.projects.dataprocessing.processor.PathogenConcentrationProcessor",
+      "id" : 6,
+      "attributesType" : "org.vadere.state.attributes.processor.AttributesPathogenConcentrationProcessor",
+      "attributes" : {
+        "gridResolution" : 2.0,
+        "timeResolution" : 10.0
+      }
+    }, {
+      "type" : "org.vadere.simulator.projects.dataprocessing.processor.FootStepHealthStatusProcessor",
+      "id" : 7
+    }, {
+      "type" : "org.vadere.simulator.projects.dataprocessing.processor.AerosolCloudDataProcessor",
+      "id" : 8,
+      "attributesType" : "org.vadere.state.attributes.processor.AttributesAerosolCloudDataProcessor",
+      "attributes" : {
+        "sampleEveryNthSimStep" : 1
+      }
+    }, {
+      "type" : "org.vadere.simulator.projects.dataprocessing.processor.PedestrianMaxDegreeOfExposureProcessor",
+      "id" : 9
     } ],
-    "isTimestamped" : true,
-    "isWriteMetaData" : true
+    "isTimestamped" : false,
+    "isWriteMetaData" : false
   },
   "scenario" : {
     "mainModel" : "org.vadere.simulator.models.osm.OptimalStepsModel",
@@ -90,6 +141,7 @@
           "infectiousSpawnIds" : [ 0 ]
         } ],
         "infectiousPedestrianIdsNoSource" : [ ],
+        "maskWearingPedestrianIdsNoSource" : [ ],
         "pedestrianRespiratoryCyclePeriod" : 3.0,
         "aerosolCloudsActive" : true,
         "aerosolCloudParameters" : {
@@ -100,7 +152,7 @@
           "pedestrianDispersionWeight" : 0.0,
           "absorptionRate" : 5.0E-4,
           "maskFiltrationEfficiencyExhale" : 0.9,
-          "maskFiltrationEfficiencyInhale" : 0.9
+          "maskFiltrationEfficiencyInhale" : 0.89
         },
         "dropletsActive" : false,
         "dropletParameters" : {
@@ -123,7 +175,7 @@
       "digitsPerCoordinate" : 2,
       "useFixedSeed" : true,
       "fixedSeed" : 8838372581797678424,
-      "simulationSeed" : 0
+      "simulationSeed" : 8838372581797678424
     },
     "attributesPsychology" : {
       "usePsychologyLayer" : false,
@@ -164,7 +216,7 @@
       "targets" : [ {
         "id" : 17,
         "shape" : {
-          "x" : 1.7946927374301678,
+          "x" : 1.8,
           "y" : 2.8,
           "width" : 0.41,
           "height" : 0.41,
@@ -227,9 +279,9 @@
         "targetIds" : [ 17 ],
         "spawner" : {
           "type" : "org.vadere.state.attributes.spawner.AttributesRegularSpawner",
-          "constraintsElementsMax" : -1,
+          "constraintsElementsMax" : 1,
           "constraintsTimeStart" : 0.0,
-          "constraintsTimeEnd" : 0.0,
+          "constraintsTimeEnd" : 1.0,
           "alwaysSpawnAtConstraintsTimeStart" : true,
           "eventPositionRandom" : false,
           "eventPositionGridCA" : false,
@@ -255,9 +307,9 @@
         "targetIds" : [ 18 ],
         "spawner" : {
           "type" : "org.vadere.state.attributes.spawner.AttributesRegularSpawner",
-          "constraintsElementsMax" : -1,
+          "constraintsElementsMax" : 1,
           "constraintsTimeStart" : 0.0,
-          "constraintsTimeEnd" : 0.0,
+          "constraintsTimeEnd" : 1.0,
           "alwaysSpawnAtConstraintsTimeStart" : true,
           "eventPositionRandom" : false,
           "eventPositionGridCA" : false,
